@@ -33,13 +33,14 @@ namespace dbench {
 		bool private_present_ = false;
 		DbBox* private_box_{ nullptr };
 
+		bool payload_compressed_ = false;
 
 		void set_requestable_bit_ON();
 		void set_label_toggle_bit_ON();
 		void set_id_toggle_bit_ON();
 		void set_hash_toggle_bit_ON();
 		void set_private_toggle_bit_ON();
-
+		void set_payload_compressed_toggle_bit_ON();
 	protected:
 
 	public:
@@ -80,6 +81,8 @@ namespace dbench {
 		bool is_private_box_present();
 		void set_private_box(DbBox* priv_box);
 		DbBox* get_private_box();
+
+		bool is_payload_compressed();
 
 		void serialize(unsigned char** out_buf, uint64_t* out_buf_size);
 		void deserialize(unsigned char* in_jumd_buf, uint64_t in_buf_size);

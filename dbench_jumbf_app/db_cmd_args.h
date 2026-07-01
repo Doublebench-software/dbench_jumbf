@@ -37,6 +37,8 @@ static const string opt_xml_file = "-xml_file";
 
 static const string opt_json_file = "-json_file";
 
+static const string opt_yaml_file = "-yaml_file";
+
 static const string opt_uuid_data_file = "-uuid_data_file";
 static const string opt_uuid = "-uuid";
 
@@ -81,6 +83,7 @@ enum class FileExtension {
 	CBOR,
 	EMPTY,
 	OBJ,
+	YAML,
 	UNKNOWN,
 };
 
@@ -108,6 +111,7 @@ struct CmdParams
 	string codestream_file;
 	string xml_file;
 	string json_file;
+	string yaml_file;
 
 	string uuid_data_file;
 	unsigned char* uuid{ nullptr };

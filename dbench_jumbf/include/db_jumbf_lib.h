@@ -22,3 +22,5 @@
 #include "db_codestream_jumbf_box.h"
 #include "db_uuid_jumbf_box.h"
 #include "db_embedded_file_jumbf_box.h"
+#include "db_yaml_box.h"
+#include "db_yaml_jumbf_box.h"

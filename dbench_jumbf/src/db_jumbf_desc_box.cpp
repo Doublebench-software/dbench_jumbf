@@ -9,6 +9,8 @@ namespace dbench {
 
 	DbJumbDescBox::~DbJumbDescBox()
 	{
+		if (hash_present_ && hash_ != nullptr)
+			delete[] hash_;
 	}
 
 	void DbJumbDescBox::set_box_size()
@@ -66,6 +68,10 @@ namespace dbench {
 	void DbJumbDescBox::set_private_toggle_bit_ON()
 	{
 		toggles_ = toggles_ | 16; // OR with 0001 0000
+	}
+	void DbJumbDescBox::set_payload_compressed_toggle_bit_ON()
+	{
+		toggles_ = toggles_ | 32; // OR with 0010 0000
 	}
 
 	DbJumbDescBox::DbJumbDescBox(const unsigned char* content_type_in)
@@ -238,6 +244,12 @@ namespace dbench {
 		return this->private_box_;
 	}
 
+	bool DbJumbDescBox::is_payload_compressed()
+	{
+		this->payload_compressed_ = isNthBitSet_1(toggles_, 6);
+		return this->payload_compressed_;
+	}
+
 	void DbJumbDescBox::serialize(unsigned char** out_buf, uint64_t* out_buf_size)
 	{
 		set_box_size();
@@ -347,6 +359,7 @@ namespace dbench {
 		id_present_ = is_id_present();
 		hash_present_ = is_hash_present();
 		private_present_ = is_private_box_present();
+		payload_compressed_ = is_payload_compressed();
 
 		if (label_present_) {
 			std::vector<unsigned char> label_1;

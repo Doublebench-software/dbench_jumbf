@@ -152,6 +152,17 @@ int db_perform_encoding(CmdParams args)
 		json_jumbf_box.serialize(&jumbf_buf, &jumbf_buf_size);
 		delete[] json_data;
 	}
+	else if (args.jumbf_content_type == "YAML") {
+		unsigned char* yaml_data = nullptr;
+		uint64_t yaml_size = 0;
+		db_read_file_bitstream(args.yaml_file, &yaml_data, &yaml_size);
+		DbYamlBox yaml_content_box((char*)yaml_data, yaml_size);
+		DbYamlJumbBox yaml_jumbf_box(desc_box, yaml_content_box);
+		if (padding_box_present)
+			yaml_jumbf_box.set_free_box(padding_box);
+		yaml_jumbf_box.serialize(&jumbf_buf, &jumbf_buf_size);
+		delete[] yaml_data;
+	}
 	else if (args.jumbf_content_type == "UUID") {
 		unsigned char* uuid_paylaod_data = nullptr;
 		uint64_t uuid_paylaod_size = 0;

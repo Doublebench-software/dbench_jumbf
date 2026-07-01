@@ -53,6 +53,7 @@ void print_usage() {
 	cout << "\t-codestream_file FILE_NAME     Specify file name for codestream data to put in JUMBF Content box." << endl;
 	cout << "\t-xml_file        FILE_NAME     Specify file name (.xml) for xml data to put in JUMBF Content box." << endl;
 	cout << "\t-json_file       FILE_NAME     Specify file name (.json) for json data to put in JUMBF Content box." << endl;
+	cout << "\t-yaml_file       FILE_NAME     Specify file name (.yaml) for yaml data to put in JUMBF Content box." << endl;
 	cout << "\t-uuid            UUID          Specify UUID for UUID field to put in JUMBF Content box." << endl;
 	cout << "\t                               UUID should be string of characters. each 2 characters represent a HEX byte" << endl;
 	cout << "\t                               character \"-\" will ignored by the software." << endl;
@@ -106,6 +107,7 @@ void reset_enc_params(CmdParams* enc_params)
 	enc_params->codestream_file = "";
 	enc_params->xml_file = "";
 	enc_params->json_file = "";
+	enc_params->yaml_file = "";
 	enc_params->uuid_data_file = "";
 	enc_params->uuid = nullptr;
 	enc_params->embed_file = "";
@@ -121,6 +123,7 @@ void reset_enc_params(CmdParams* enc_params)
 	enc_params->no_of_content_box = 1;
 	enc_params->free_bytes = 0;
 	enc_params->Lbox = "NULL";
+	enc_params->yaml_file = "";
 }
 string get_jumbf_content_type_str(const unsigned char* type) {
 	string str = "UNKNOWN";
@@ -141,6 +144,9 @@ string get_jumbf_content_type_str(const unsigned char* type) {
 	}
 	if (memcmp(type, dbench::jumbf_type_xml, 16) == 0) {
 		str = "XML";
+	}
+	if (memcmp(type, dbench::jumbf_type_yaml, 16) == 0) {
+		str = "YAML";
 	}
 	return str;
 }
@@ -177,6 +183,15 @@ unsigned char* db_get_jumbf_content_type_uuid(string type) {
 		jumb_content_type_uuid = new unsigned char[16]; 
 		for (auto i = 0; i < 16; i++)
 			jumb_content_type_uuid[i] = dbench::jumbf_type_cbor[i];
+	}
+	else if (type == "YAML") {
+		jumb_content_type_uuid = new unsigned char[16];
+		for (auto i = 0; i < 16; i++)
+			jumb_content_type_uuid[i] = dbench::jumbf_type_yaml[i];
+	}
+	else {
+		cout << "Unknown JUMBF Content Type : [" << type << "]" << endl;
+		cout << "Please specify one of the following content types : CODESTREAM, XML, JSON, UUID, EMBEDDED FILE, CBOR, YAML" << endl;
 	}
 	return jumb_content_type_uuid;
 }
@@ -268,6 +283,9 @@ void print_enc_params(CmdParams* enc_params)
 	else if (type == "JSON") {
 		cout << "\t   JSON Data File :       [" << enc_params->json_file << "]" << endl;
 	}
+	else if (type == "YAML") {
+		cout << "\t   YAML Data File :       [" << enc_params->yaml_file << "]" << endl;
+	}
 	else if (type == "UUID") {
 		cout << "\t   Content Data UUID :    [";
 		print_uuid_as_str(enc_params->uuid);
@@ -327,6 +345,8 @@ FileExtension get_file_extension(string file) {
 		return FileExtension::CBOR;
 	else if (ext == ".obj" || ext == ".OBJ")
 		return FileExtension::OBJ;
+	else if (ext == ".yaml" || ext == ".YAML")
+		return FileExtension::YAML;
 	else
 		return FileExtension::UNKNOWN;
 }
@@ -464,6 +484,12 @@ void parse_enc_params(int argc, const char* argv[], CmdParams* enc_params)
 			enc_params->jumbf_content_type = "JSON";
 			enc_params->content_box_type = "json";
 			enc_params->content_data_file_ext = FileExtension::JSON;
+		}
+		else if (arg == opt_yaml_file) {
+			enc_params->yaml_file = argv[i];
+			enc_params->jumbf_content_type = "YAML";
+			enc_params->content_box_type = "yaml";
+			enc_params->content_data_file_ext = FileExtension::YAML;
 		}
 		else if (arg == opt_uuid_data_file) {
 			enc_params->uuid_data_file = argv[i];
@@ -653,6 +679,19 @@ void sanitize_enc_params(CmdParams* params)
 		}
 		if (params->jumbf_content_type != "CBOR") {
 			std::cout << "JUMBF Content Type should be set to CBOR." << std::endl;
+			exit(EXIT_FAILURE);
+		}
+	}
+	if (!params->yaml_file.empty()) {
+		if ((!contains_directory(params->yaml_file)) && input_dir_present)
+			params->yaml_file = combineFilePathAndFileName(params->input_dir, params->yaml_file);
+		if (!fileExists(params->yaml_file))
+		{
+			std::cout << "YAML File : \"" << params->yaml_file << "\" does not exist." << std::endl;
+			exit(EXIT_FAILURE);
+		}
+		if (params->jumbf_content_type != "YAML") {
+			std::cout << "JUMBF Content Type should be set to YAML." << std::endl;
 			exit(EXIT_FAILURE);
 		}
 	}
@@ -848,6 +887,9 @@ void parse_csv_row_to_enc_params(vector<string> row, CmdParams* enc_params) {
 	}
 	else if (enc_params->jumbf_content_type == "CBOR") {
 		enc_params->cbor_data_file = value;
+	}
+	else if (enc_params->jumbf_content_type == "YAML") {
+		enc_params->yaml_file = value;
 	}
 
 	// column N
